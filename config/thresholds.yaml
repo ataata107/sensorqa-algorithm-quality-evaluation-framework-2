@@ -1,0 +1,40 @@
+quality_gates:
+  snr_db:
+    min: 10.0
+    description: "Minimum signal-to-noise ratio in dB"
+  rmse:
+    max: 0.5
+    description: "Maximum root mean squared error (normalized to signal RMS)"
+  precision:
+    min: 0.80
+    description: "Minimum event detection precision"
+  recall:
+    min: 0.75
+    description: "Minimum event detection recall"
+  latency_ms:
+    max: 100.0
+    description: "Maximum event detection latency in milliseconds"
+  drift_per_minute:
+    max: 0.20
+    description: "Maximum signal drift per minute (normalized to signal amplitude)"
+
+scenarios:
+  - name: low_noise
+    noise_std: 0.02
+    drift_rate: 0.0
+    spike_probability: 0.0
+  - name: moderate_noise
+    noise_std: 0.05
+    drift_rate: 0.001
+    spike_probability: 0.01
+  - name: high_noise
+    noise_std: 0.12
+    drift_rate: 0.003
+    spike_probability: 0.03
+  - name: sensor_degradation
+    noise_std: 0.08
+    drift_rate: 0.008
+    spike_probability: 0.05
+
+sampling_rate_hz: 100
+signal_duration_s: 30
