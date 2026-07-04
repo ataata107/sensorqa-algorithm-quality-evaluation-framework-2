@@ -115,4 +115,14 @@ The results tell a clear tradeoff story: SMA wins on recall and speed; ZScore wi
 python -m pytest tests/ -v
 ```
 
-12 tests covering individual metric functions and an end-to-end smoke test across all algorithms and scenarios.
+52 tests across three test modules:
+
+| Module | Tests | Coverage |
+|---|---|---|
+| `test_metrics.py` | 12 | All metric functions + end-to-end smoke test |
+| `test_algorithms.py` | 21 | Output contract, per-algorithm behavior, helper functions |
+| `test_data_generator.py` | 19 | Stream generation, label correctness, spec derivation |
+
+`test_algorithms.py` covers the output contract shared by all algorithms (shape, binary mask, bounded onsets) plus per-algorithm invariants: SMA smooths variance, EMA low-alpha is smoother than high-alpha, Kalman MSE is lower than raw, ZScore detects spikes and suppresses sub-duration events, helper `_mask_to_onsets` and `_enforce_min_duration` work correctly.
+
+`test_data_generator.py` covers length/shape correctness, binary event labels, onset-to-label consistency, seed determinism, noise level effect on residual variance, zero-corruption round-trip, and the full `derive_quality_specs_from_behavior` output structure and value ordering.
