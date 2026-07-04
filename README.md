@@ -19,9 +19,13 @@ src/
   algorithms.py                 # SMA, EMA, Kalman, Adaptive Z-Score implementations
   metrics.py                    # SNR, RMSE, precision/recall, latency, drift
   evaluator.py                  # Orchestrates full pipeline, checks gates
+  visualizer.py                 # Generates heatmap, bar chart, and degradation plots
 main.py                         # CLI entry point with Rich-formatted report
 tests/
   test_metrics.py               # Unit tests for all metric computations
+  test_algorithms.py            # Output contract and per-algorithm behavior tests
+  test_data_generator.py        # Stream generation, label correctness, spec derivation
+  test_evaluator.py             # Config loading, gate logic, and integration tests
 ```
 
 ## Setup
@@ -115,14 +119,17 @@ The results tell a clear tradeoff story: SMA wins on recall and speed; ZScore wi
 python -m pytest tests/ -v
 ```
 
-52 tests across three test modules:
+75 tests across four test modules:
 
 | Module | Tests | Coverage |
 |---|---|---|
 | `test_metrics.py` | 12 | All metric functions + end-to-end smoke test |
 | `test_algorithms.py` | 21 | Output contract, per-algorithm behavior, helper functions |
 | `test_data_generator.py` | 19 | Stream generation, label correctness, spec derivation |
+| `test_evaluator.py` | 23 | Config loading, gate logic (all-pass, all-fail, boundary, partial), full pipeline integration |
 
 `test_algorithms.py` covers the output contract shared by all algorithms (shape, binary mask, bounded onsets) plus per-algorithm invariants: SMA smooths variance, EMA low-alpha is smoother than high-alpha, Kalman MSE is lower than raw, ZScore detects spikes and suppresses sub-duration events, helper `_mask_to_onsets` and `_enforce_min_duration` work correctly.
 
 `test_data_generator.py` covers length/shape correctness, binary event labels, onset-to-label consistency, seed determinism, noise level effect on residual variance, zero-corruption round-trip, and the full `derive_quality_specs_from_behavior` output structure and value ordering.
+
+`test_evaluator.py` covers `load_config` structure validation, `check_gates` with all-pass, all-fail, partial-fail, and exact-boundary cases, full `run_evaluation` integration (report structure, count, derived specs, metric validity, gate results), and `_build_summary_table` aggregation and F1-descending sort order.
