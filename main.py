@@ -14,6 +14,7 @@ from rich.panel import Panel
 from rich import box
 
 from src.evaluator import run_evaluation, EvaluationReport
+from src.visualizer import export_all
 
 console = Console()
 
@@ -122,6 +123,10 @@ def main():
         "--scenario", default=None,
         help="Filter to a specific scenario name"
     )
+    parser.add_argument(
+        "--export", default=None, metavar="DIR",
+        help="Export visualizations (heatmap, bar charts, degradation plot) to DIR"
+    )
     args = parser.parse_args()
 
     if not Path(args.config).exists():
@@ -150,6 +155,12 @@ def main():
     total = len(report.algorithm_reports)
     console.print(f"\n[bold]Overall:[/bold] {total_pass}/{total} algorithm–scenario "
                   f"combinations pass all quality gates.\n")
+
+    if args.export:
+        saved = export_all(report, output_dir=args.export)
+        console.print(f"[bold green]Visualizations saved:[/bold green]")
+        for path in saved:
+            console.print(f"  • {path}")
 
 
 if __name__ == "__main__":

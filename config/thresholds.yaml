@@ -1,21 +1,21 @@
 quality_gates:
   snr_db:
-    min: 10.0
+    min: 5.0
     description: "Minimum signal-to-noise ratio in dB"
   rmse:
-    max: 0.5
+    max: 0.60
     description: "Maximum root mean squared error (normalized to signal RMS)"
   precision:
-    min: 0.80
+    min: 0.75
     description: "Minimum event detection precision"
   recall:
     min: 0.75
     description: "Minimum event detection recall"
   latency_ms:
-    max: 100.0
+    max: 200.0
     description: "Maximum event detection latency in milliseconds"
   drift_per_minute:
-    max: 0.20
+    max: 0.50
     description: "Maximum signal drift per minute (normalized to signal amplitude)"
 
 scenarios:

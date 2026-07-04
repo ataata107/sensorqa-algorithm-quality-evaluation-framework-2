@@ -42,6 +42,9 @@ python main.py --verbose
 # Evaluate a single scenario
 python main.py --scenario low_noise --verbose
 
+# Export visualizations (heatmap, metric bars, F1 degradation) to output/
+python main.py --export output
+
 # Use a custom thresholds config
 python main.py --config config/thresholds.yaml
 ```
@@ -56,6 +59,14 @@ python main.py --config config/thresholds.yaml
 | `recall` | Fraction of real events that were detected |
 | `latency_ms` | Average detection delay from event onset, in milliseconds |
 | `drift_per_minute` | Linear trend in prediction error, normalized to signal amplitude |
+
+## Visualizations
+
+`--export <dir>` generates three plots:
+
+- **`gate_heatmap.png`** — pass/fail matrix across every algorithm–scenario pair; immediately surfaces which algorithms are robust to noise
+- **`metric_bars.png`** — grouped bar chart comparing average SNR, F1, latency, and drift per algorithm; exposes precision–recall tradeoffs
+- **`f1_degradation.png`** — line plot of F1 score across scenarios ordered by severity; shows how each algorithm degrades as conditions worsen
 
 ## Behavioral Quality Specification Derivation
 
@@ -78,12 +89,25 @@ These derived specs can be fed back into the threshold configuration to create a
 
 ## Algorithms
 
-| Algorithm | Strength | Weakness |
+| Algorithm | Strength | Weakness | Scenarios passed |
+|---|---|---|---|
+| **SMA-50ms** | Good recall, fast response | Degrades under drift | 2/4 |
+| **Kalman** | Handles Gaussian noise well | High latency, RMSE sensitive | 1/4 |
+| **ZScore-z2.5** | Near-perfect precision | High latency; recall collapses at high noise | 1/4 |
+| **EMA-α0.15** | High precision, smooth output | Chronically low recall (misses short events) | 0/4 |
+
+The results tell a clear tradeoff story: SMA wins on recall and speed; ZScore wins on precision but is too slow; EMA's recall problem is a disqualifier even in clean conditions.
+
+## Quality Gates
+
+| Gate | Threshold | Rationale |
 |---|---|---|
-| **SMA-50ms** | Good recall, fast response | Degrades under drift |
-| **EMA-α0.15** | High precision, smooth | Misses short events (low recall) |
-| **Kalman** | Theoretically optimal under Gaussian noise | Poor SNR if process/measurement noise poorly tuned |
-| **ZScore-z2.5** | Near-perfect precision | Very high latency; recall collapses at high noise |
+| SNR | ≥ 5 dB | Minimum meaningful signal separation from noise |
+| RMSE | ≤ 0.60 | Normalized error; allows moderate noise environments |
+| Precision | ≥ 0.75 | At most 1 false positive per 4 detections |
+| Recall | ≥ 0.75 | At most 1 missed event per 4 real events |
+| Latency | ≤ 200 ms | Detection must arrive before the median event ends |
+| Drift | ≤ 0.50 /min | Captures systematic error growth without penalizing transient noise |
 
 ## Running Tests
 
